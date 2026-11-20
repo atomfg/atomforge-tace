@@ -1,10 +1,10 @@
 [project]
-name = "atomforge-template"
+name = "atomforge-tace"
 version = "0.1.0"
-description = "Template for an atomforge model plugin: a Lennard-Jones potential in PyTorch."
+description = "atomforge model plugin for the TACE/TECE foundation interatomic potentials."
 readme = "README.md"
 requires-python = ">=3.12"
-# Host-side dependencies only. The model's own dependencies (here torch) are NOT
+# Host-side dependencies only. The model's own dependencies (tace, torch, ...) are NOT
 # listed here. They belong in the environment factory (environment.py) and are
 # installed only in the isolated worker environment.
 dependencies = [
@@ -13,7 +13,7 @@ dependencies = [
 
 # One entry point per model. The target must be a ModelManifest.
 [project.entry-points.'atomforge.model']
-torch_lj = "atomforge_template.manifest:torch_lj_manifest"
+tace = "atomforge_tace.manifest:tace_manifest"
 
 [dependency-groups]
 dev = [
