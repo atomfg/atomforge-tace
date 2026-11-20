@@ -23,12 +23,20 @@ LATEST_REQUIREMENTS = (
     "numpy>=2.5.4",
 )
 
+# The environment name becomes the name of the uv project that atomforge
+# resolves, so it must differ from every requirement: "tace" would make the
+# project depend on itself.
 ENVIRONMENT_PROFILES = {
     "tested": EnvironmentSpec(
-        name="tace", python="==3.12.*", requirements=TESTED_REQUIREMENTS
+        name="atomforge-tace-worker", python="==3.12.*", requirements=TESTED_REQUIREMENTS
     ),
+    # <3.15: tace requires matscipy and lmdb, which have no CPython 3.15
+    # wheels yet (matscipy 1.3.1, lmdb 3.0.0: cp314 at most; their sdists need
+    # a C compiler). Lift the cap when both publish cp315 wheels.
     "latest": EnvironmentSpec(
-        name="tace", python=">=3.12", requirements=LATEST_REQUIREMENTS
+        name="atomforge-tace-worker",
+        python=">=3.12,<3.15",
+        requirements=LATEST_REQUIREMENTS,
     ),
 }
 
@@ -37,7 +45,7 @@ class TACEEnvironmentFactory(EnvironmentFactory[TACE]):
     # Every requirement and Python version that build() can return.
     dependency_summary = DependencySummary(
         possible_requirements=TESTED_REQUIREMENTS + LATEST_REQUIREMENTS,
-        possible_python=("==3.12.*", ">=3.12"),
+        possible_python=("==3.12.*", ">=3.12,<3.15"),
     )
 
     def build(self, spec: TACE) -> EnvironmentSpec:
