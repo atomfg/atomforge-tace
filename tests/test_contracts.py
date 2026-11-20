@@ -37,8 +37,8 @@ class TestTACE(ModelPluginContract):
         runtime_exec_resources=ExecutionResources(accelerator="cpu", precision="f32"),
         # Forces and stress are autograd derivatives of the energy
         # (tace/models/adapter.py: -dE/dpositions, -dE/dstrain), and the
-        # architecture is O(3)-equivariant by construction (Clebsch-Gordan /
-        # irreducible Cartesian tensor products; arXiv:2509.14961). These are
+        # architecture is O(3)-equivariant by construction (e3nn spherical-tensor
+        # Clebsch-Gordan tensor products; arXiv:2509.14961). These are
         # the defaults, stated here so that a reader sees the claim.
         physics=ModelPhysics(
             conservative_forces=True,
