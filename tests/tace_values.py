@@ -5,7 +5,7 @@ Run in a scratch environment with the plugin's "tested" pins, e.g.
     uv run --isolated --no-project --python 3.12 \
         --with tace==0.2.4 --with torch==2.15.0 --with numpy==2.5.4 \
         --with e3nn==0.6.0 --with torch-geometric==2.8.1 \
-        --with matscipy==1.3.1 --with ase==3.29.0 \
+        --with matscipy==1.3.1 --with ase==3.29.0 --with huggingface-hub==2.4.0 \
         python tests/tace_values.py
 
 It writes tests/tace_values.json, which tests/test_tace_values.py compares
@@ -33,23 +33,22 @@ CHECKPOINTS = [
 
 # tace 0.2.4's registry asks Hugging Face for TACE-OMat24-L.pt, which is
 # TACE-OMAT24-L.pt there. Place it where tace looks, as the TACE docs describe.
-HF_FILENAME_FIXES = {"TACE-OMat24-L": "TACE-OMAT24-L.pt"}
+def _load_weights_module():
+    """The plugin's weights.py, loaded by path: the package's __init__ needs
+    atomforge, which this script's environment does not have."""
+    import importlib.util
+
+    path = Path(__file__).parents[1] / "src" / "atomforge_tace" / "weights.py"
+    spec = importlib.util.spec_from_file_location("atomforge_tace_weights", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
-def ensure_checkpoint(name):
-    if name not in HF_FILENAME_FIXES:
-        return
-    import shutil
-
-    from huggingface_hub import hf_hub_download
-    from tace.utils._global import CACHE_DIR
-
-    target = Path(CACHE_DIR) / f"{name}.pt"
-    if not target.exists():
-        path = hf_hub_download(
-            "xvzemin/tace-foundations", HF_FILENAME_FIXES[name], cache_dir=CACHE_DIR
-        )
-        shutil.copy2(path, target)
+def checkpoint_file(name):
+    """The checkpoint the plugin's `tested` profile uses: the same file, at the
+    same Hugging Face commit."""
+    return _load_weights_module().checkpoint_path(name, "tested")
 
 
 def structures():
@@ -88,8 +87,7 @@ def main(out_path):
         "values": {},
     }
     for checkpoint in CHECKPOINTS:
-        ensure_checkpoint(checkpoint)
-        calc = TACEAseCalc(checkpoint, dtype="float64", device="cpu")
+        calc = TACEAseCalc(checkpoint_file(checkpoint), dtype="float64", device="cpu")
         values = {}
         for name, atoms in structs.items():
             atoms = atoms.copy()

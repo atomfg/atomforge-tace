@@ -31,12 +31,10 @@ testpaths = ["tests"]
 # while the old API still works. Relax this if a third-party dependency warns.
 filterwarnings = ["error::DeprecationWarning"]
 
-# Where atomforge comes from.
-# Pinned to atomforge commit 71d15f41273e, which this template was exported
-# from. Move all of them together to a newer commit to update atomforge.
+# Where atomforge comes from: the local checkout, two levels up in the workspace.
 [tool.uv.sources]
-atomforge = { git = "file:///Users/mads-peter/Repositories/atomfg/atomforge", rev = "71d15f41273ee6df8639f55df3d480ea2b7afa44" }
-atomforge_core = { git = "file:///Users/mads-peter/Repositories/atomfg/atomforge", rev = "71d15f41273ee6df8639f55df3d480ea2b7afa44", subdirectory = "packages/atomforge-core" }
-atomforge_runtime = { git = "file:///Users/mads-peter/Repositories/atomfg/atomforge", rev = "71d15f41273ee6df8639f55df3d480ea2b7afa44", subdirectory = "packages/atomforge-runtime" }
-atomforge_builtins = { git = "file:///Users/mads-peter/Repositories/atomfg/atomforge", rev = "71d15f41273ee6df8639f55df3d480ea2b7afa44", subdirectory = "packages/atomforge-builtins" }
-atomforge_testing = { git = "file:///Users/mads-peter/Repositories/atomfg/atomforge", rev = "71d15f41273ee6df8639f55df3d480ea2b7afa44", subdirectory = "packages/atomforge-testing" }
+atomforge = { path = "../../atomforge", editable = true }
+atomforge_core = { path = "../../atomforge/packages/atomforge-core", editable = true }
+atomforge_runtime = { path = "../../atomforge/packages/atomforge-runtime", editable = true }
+atomforge_builtins = { path = "../../atomforge/packages/atomforge-builtins", editable = true }
+atomforge_testing = { path = "../../atomforge/packages/atomforge-testing", editable = true }

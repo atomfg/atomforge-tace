@@ -30,12 +30,14 @@ src/atomforge_tace/
 ├── definitions.py   # kind, supported properties, resources, metadata (host)
 ├── environment.py   # worker environment: tace and its pins (host)
 ├── resources.py     # atomforge resource names -> torch device, dtype, matmul precision
+├── weights.py       # checkpoint files and the Hugging Face revisions they are pinned to
 ├── executor.py      # runs tace's ASE calculator; the only module importing tace/torch
 └── manifest.py      # target of the entry point
 tests/
 ├── test_contracts.py     # the atomforge-testing contracts
 ├── test_contracts/       # recorded references (tace-{molecule,slab,bulk}.npz)
 ├── test_resources.py     # resource translation, host only
+├── test_weights.py       # checkpoint files and revision pins, host only
 ├── tace_values.py        # computes tace_values.json with tace directly
 └── test_tace_values.py   # atomforge's results against tace_values.json
 ```
@@ -50,7 +52,8 @@ uv run pytest --atomforge-environment --atomforge-runtime --atomforge-mps   # Ap
 ```
 
 The runtime tests in `test_tace_values.py` load every checkpoint the spec
-offers: the first run downloads about 3.3 GB into `~/.cache/tace`.
+offers: the first run downloads about 3.3 GB into the Hugging Face cache
+(`~/.cache/huggingface`).
 
 To regenerate `tests/tace_values.json` (only after changing the `tested` pins):
 
@@ -58,7 +61,7 @@ To regenerate `tests/tace_values.json` (only after changing the `tested` pins):
 uv run --isolated --no-project --python 3.12 \
     --with tace==0.2.4 --with torch==2.15.0 --with numpy==2.5.4 \
     --with e3nn==0.6.0 --with torch-geometric==2.8.1 \
-    --with matscipy==1.3.1 --with ase==3.29.0 \
+    --with matscipy==1.3.1 --with ase==3.29.0 --with huggingface-hub==2.4.0 \
     python tests/tace_values.py
 ```
 
@@ -79,11 +82,13 @@ wheels up to CPython 3.14 only, so the `latest` profile is capped at
 **Loading.** `tace.interface.ase.TACEAseCalc(name, dtype=..., device=...)`
 ([ASE guide](https://tace.readthedocs.io/en/latest/guide/ase.html)), which calls
 `tace.lightning.load_tace`. Names are the keys of
-`tace.foundations.tace_foundations`. Weights download from Hugging Face without
-an account (licence CC BY 4.0) to `~/.cache/tace/` (tace copies each file out
-of the Hugging Face cache, which it also keeps under `~/.cache/tace/`, so each
-checkpoint takes twice its size on disk). The download always takes the
-repository's `main` revision; tace does not pin a revision.
+`tace.foundations.tace_foundations`; it also accepts a file path. Weights
+download from Hugging Face (xvzemin/tace-foundations) without an account
+(licence CC BY 4.0). tace itself always takes the repository's `main`
+revision, so this plugin downloads the file itself (`weights.py`, with
+`huggingface_hub`) and passes tace the path: the `tested` profile at a fixed
+commit, `latest` at `main`. A re-upload of a checkpoint therefore shows up
+only in the `latest` reference tests.
 
 **Checkpoints offered.** The
 [foundation-model page](https://tace.readthedocs.io/en/latest/guide/foundation.html)
@@ -96,11 +101,10 @@ sAlex and MPtrj (PBE/PBE+U). All six were inspected: each has one fidelity
 head, `target_property = [energy, forces, stress]`, cutoff 6 Å, float32
 weights and the same 89 elements.
 
-**TACE-OMat24-L download fix.** tace 0.2.4's registry requests
-`TACE-OMat24-L.pt`, but the file on Hugging Face is `TACE-OMAT24-L.pt`; the
-download returns 404 and tace raises. As the TACE docs instruct for manual
-downloads, the executor downloads `TACE-OMAT24-L.pt` with `huggingface_hub` and
-places it at `~/.cache/tace/TACE-OMat24-L.pt`, where tace then finds it.
+**TACE-OMat24-L file name.** tace 0.2.4's registry requests
+`TACE-OMat24-L.pt`, but the file on Hugging Face is `TACE-OMAT24-L.pt` (the
+registry's download returns 404). `weights.py` names the actual files, so the
+plugin is not affected.
 
 **Calling.** The executor builds `TACEAseCalc` on the cpu at the requested
 dtype, moves the model to the requested device, and calls
@@ -170,8 +174,9 @@ and restores the default dtype. The executor sets the float32 matmul precision
 around every `compute`, and restores them afterwards. `CACHE_DIR`
 (`~/.cache/tace`) is created when tace is imported.
 
-**Files outside the environment.** `~/.cache/tace/` (checkpoints, 29 MB to
-900 MB each, plus Hugging Face's copy).
+**Files outside the environment.** The checkpoints, 29 MB to 900 MB each, in
+the Hugging Face cache (`~/.cache/huggingface`); `~/.cache/tace` is created
+when tace is imported.
 
 **Spec choices not offered.** D3 dispersion (`add_dispersion`, needs
 torch-dftd), the fidelity index (every foundation checkpoint has a single

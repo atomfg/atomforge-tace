@@ -8,34 +8,7 @@ from atomforge_core.structure import StructureData
 
 from atomforge_tace.resources import matmul_precision, torch_device, torch_dtype
 from atomforge_tace.spec import TACE
-
-# tace 0.2.4's registry points TACE-OMat24-L at "TACE-OMat24-L.pt", but the file
-# on Hugging Face is "TACE-OMAT24-L.pt" (the resolve URL is case sensitive and
-# returns 404). The TACE docs say to place a manually downloaded checkpoint in
-# tace's cache under the registry's file name; this does exactly that.
-_HF_REPO = "xvzemin/tace-foundations"
-_HF_FILENAME_FIXES = {"TACE-OMat24-L": "TACE-OMAT24-L.pt"}
-
-
-def _ensure_checkpoint(name: str) -> None:
-    if name not in _HF_FILENAME_FIXES:
-        return
-    import shutil
-    from pathlib import Path
-    from urllib.parse import urlparse
-
-    from huggingface_hub import hf_hub_download
-    from tace.foundations.download_link import OAM_SERIES
-    from tace.utils._global import CACHE_DIR
-
-    target = Path(CACHE_DIR) / Path(urlparse(OAM_SERIES[name]).path).name
-    if target.exists():
-        return
-    path = hf_hub_download(
-        repo_id=_HF_REPO, filename=_HF_FILENAME_FIXES[name], cache_dir=CACHE_DIR
-    )
-    shutil.copy2(path, target)
-
+from atomforge_tace.weights import checkpoint_path
 
 class TACEExecutor(ModelExecutor[TACE]):
     """Runs a TACE foundation model through tace's own ASE calculator.
@@ -55,11 +28,14 @@ class TACEExecutor(ModelExecutor[TACE]):
             resolved_resources, spec.matmul_precision
         )
 
-        _ensure_checkpoint(spec.model)
+        # The checkpoint file at the profile's pinned revision (weights.py).
+        model_file = checkpoint_path(spec.model, spec.environment_profile)
         # tace's device table (tace.utils._global.DEVICE) has no "mps" entry,
         # so the calculator is built on the cpu and then moved. calculate()
         # sends each batch to calc.device.
-        calc = TACEAseCalc(spec.model, dtype=torch_dtype(resolved_resources), device="cpu")
+        calc = TACEAseCalc(
+            model_file, dtype=torch_dtype(resolved_resources), device="cpu"
+        )
         if self.device.type != "cpu":
             calc.model = calc.model.to(self.device)
             calc.device = self.device

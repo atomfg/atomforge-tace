@@ -7,7 +7,8 @@ from atomforge_tace.spec import TACE
 # matscipy (the default neighbour list), lightning, hydra and others. "tested"
 # pins tace and the packages that determine its numbers; "latest" lets users
 # opt into newer versions. numpy 2.5.4 is the newest numpy on the CPU-only
-# torch index that CI resolves against.
+# torch index that CI resolves against. huggingface-hub (a tace dependency)
+# is listed because the executor downloads the pinned weights with it.
 TESTED_REQUIREMENTS = (
     "tace==0.2.4",
     "torch==2.15.0",
@@ -16,25 +17,24 @@ TESTED_REQUIREMENTS = (
     "torch-geometric==2.8.1",
     "matscipy==1.3.1",
     "ase==3.29.0",
+    "huggingface-hub==2.4.0",
 )
 LATEST_REQUIREMENTS = (
     "tace>=0.2.4",
     "torch>=2.15.0",
     "numpy>=2.5.4",
+    "huggingface-hub>=2.4.0",
 )
 
-# The environment name becomes the name of the uv project that atomforge
-# resolves, so it must differ from every requirement: "tace" would make the
-# project depend on itself.
 ENVIRONMENT_PROFILES = {
     "tested": EnvironmentSpec(
-        name="atomforge-tace-worker", python="==3.12.*", requirements=TESTED_REQUIREMENTS
+        name="tace", python="==3.12.*", requirements=TESTED_REQUIREMENTS
     ),
     # <3.15: tace requires matscipy and lmdb, which have no CPython 3.15
     # wheels yet (matscipy 1.3.1, lmdb 3.0.0: cp314 at most; their sdists need
     # a C compiler). Lift the cap when both publish cp315 wheels.
     "latest": EnvironmentSpec(
-        name="atomforge-tace-worker",
+        name="tace",
         python=">=3.12,<3.15",
         requirements=LATEST_REQUIREMENTS,
     ),
