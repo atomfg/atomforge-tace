@@ -64,6 +64,9 @@ class TACEExecutor(ModelExecutor[TACE]):
             calc.model = calc.model.to(self.device)
             calc.device = self.device
         self._calc = calc
+        # Elements the checkpoint was trained on (OMat24: Z = 1-83, 89-94).
+        # tace itself fails with an obscure indexing error on any other.
+        self._elements = frozenset(int(z) for z in calc.element.zs)
 
     @contextmanager
     def _process_state(self):
@@ -93,6 +96,13 @@ class TACEExecutor(ModelExecutor[TACE]):
             raise ValueError(
                 "tace: stress is defined only for fully periodic structures "
                 f"(pbc={structure.pbc}). TACE returns a zero placeholder otherwise."
+            )
+
+        unsupported = sorted(set(structure.numbers) - self._elements)
+        if unsupported:
+            raise ValueError(
+                f"tace: {self.spec.model} does not support atomic numbers "
+                f"{unsupported}; it covers Z = {sorted(self._elements)}."
             )
 
         atoms = Atoms(**structure.to_ase_dict())

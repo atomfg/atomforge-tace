@@ -115,3 +115,22 @@ def test_stress_on_a_molecule_is_an_error(atomforge_backend):
             model=TACE(),
             exec_resources=ExecutionResources(accelerator="cpu", precision="f32"),
         )
+
+
+@pytest.mark.parametrize("z", [84, 95])
+def test_unsupported_element_is_a_clear_error(atomforge_backend, z):
+    from atomforge_builtins.task.single_point import SinglePoint
+
+    s = StructureData(
+        positions=[[5.0, 5.0, 5.0], [5.0, 5.0, 6.8]],
+        numbers=[z, 1],
+        cell=[[10.0, 0.0, 0.0], [0.0, 10.0, 0.0], [0.0, 0.0, 10.0]],
+        pbc=[False, False, False],
+    )
+    task = SinglePoint(structure=s, properties=frozenset({Property.ENERGY}))
+    with pytest.raises(Exception, match="does not support atomic numbers"):
+        atomforge_backend.execute(
+            task,
+            model=TACE(),
+            exec_resources=ExecutionResources(accelerator="cpu", precision="f32"),
+        )
