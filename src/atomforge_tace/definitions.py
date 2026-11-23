@@ -8,9 +8,7 @@ model_kind = "tace"
 # All TACE foundation checkpoints are trained with target_property
 # ["energy", "forces", "stress"]; forces and stress are autograd derivatives
 # of the energy (tace/models/adapter.py). See "Model notes" in the README.
-TACESupportedProperties = frozenset(
-    {Property.ENERGY, Property.FORCES, Property.STRESS}
-)
+TACESupportedProperties = frozenset({Property.ENERGY, Property.FORCES, Property.STRESS})
 
 # tace is plain PyTorch (e3nn, torch_geometric). Tested on cpu (f32, f64) and
 # mps (f32; torch has no float64 on MPS). cuda is the library's primary target

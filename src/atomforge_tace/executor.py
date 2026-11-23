@@ -10,6 +10,7 @@ from atomforge_tace.resources import matmul_precision, torch_device, torch_dtype
 from atomforge_tace.spec import TACE
 from atomforge_tace.weights import checkpoint_path
 
+
 class TACEExecutor(ModelExecutor[TACE]):
     """Runs a TACE foundation model through tace's own ASE calculator.
 
