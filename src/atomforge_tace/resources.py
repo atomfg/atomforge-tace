@@ -39,8 +39,10 @@ def torch_dtype(resolved: ResolvedResources) -> str:
 
 def matmul_precision(resolved: ResolvedResources, requested: str) -> str:
     """torch float32 matmul precision: "high" (TF32) only on cuda with f32."""
-    if requested == "high" and torch_device(resolved) == "cuda" and torch_dtype(
-        resolved
-    ) == "float32":
+    if (
+        requested == "high"
+        and torch_device(resolved) == "cuda"
+        and torch_dtype(resolved) == "float32"
+    ):
         return "high"
     return "highest"

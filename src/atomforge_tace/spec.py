@@ -1,8 +1,8 @@
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field
 
-from atomforge_core.model.spec import ModelSpec
+from atomforge_core.model.spec import ModelSpec, Setting, Variant
 
 from atomforge_tace.definitions import model_kind
 
@@ -32,7 +32,7 @@ class TACE(ModelSpec):
     environment_profile: Literal["tested", "latest"] = "tested"
     kind: Literal["tace"] = model_kind
 
-    model: TACECheckpoint = Field(
+    model: Annotated[TACECheckpoint, Variant] = Field(
         default="TACE-OAM-7M",
         description=(
             "Foundation-model checkpoint. OMat24 models are trained on OMat24; "
@@ -42,4 +42,4 @@ class TACE(ModelSpec):
     )
     # float32 matrix multiplication precision. "high" allows TF32 and is applied
     # only on cuda with f32; everywhere else the plugin runs at "highest".
-    matmul_precision: Literal["highest", "high"] = "highest"
+    matmul_precision: Annotated[Literal["highest", "high"], Setting] = "highest"
