@@ -3,6 +3,9 @@ name = "atomforge-tace"
 version = "0.1.0"
 description = "atomforge model plugin for the TACE/TECE foundation interatomic potentials."
 readme = "README.md"
+authors = [{ name = "the atomforge developers" }]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 # Host-side dependencies only. The model's own dependencies (tace, torch, ...) are NOT
 # listed here. They belong in the environment factory (environment.py) and are
@@ -10,6 +13,10 @@ requires-python = ">=3.11"
 dependencies = [
     "atomforge-core>=0.2,<0.3",
 ]
+
+[project.urls]
+Documentation = "https://atomfg.github.io/atomforge/"
+Source = "https://github.com/atomfg/atomforge-tace"
 
 # One entry point per model. The target must be a ModelManifest.
 [project.entry-points.'atomforge.model']

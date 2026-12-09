@@ -5,7 +5,7 @@ An [atomforge](https://github.com/atomfg/atomforge) model plugin for the
 (Tensor Atomic Cluster Expansion, Edge Cluster Expansion).
 
 ```python
-from atomforge_tace.spec import TACE
+from atomforge_tace import TACE
 
 model = TACE()                            # TACE-OAM-7M
 model = TACE(model="TECE-OAM-RRA-1.0")    # the largest and most accurate
@@ -182,3 +182,19 @@ when tace is imported.
 torch-dftd), the fidelity index (every foundation checkpoint has a single
 fidelity), the neighbour-list backend (matscipy default; changes speed, not
 results), and the optional acceleration kernels.
+
+## Licences
+
+This plugin is licensed under the Apache License 2.0 (see `LICENSE`). It does
+not include the model's code or weights: the worker environment installs the
+model's packages, and the plugin downloads the weights, each under its own
+terms.
+
+- Code: tace, MIT
+  ([LICENSE.md](https://github.com/xvzemin/tace/blob/main/LICENSE.md); the
+  PyPI release declares no licence).
+- Weights: the checkpoints in
+  [xvzemin/tace-foundations](https://huggingface.co/xvzemin/tace-foundations)
+  are under CC BY 4.0, which requires attribution: cite the TACE paper
+  ([arXiv:2509.14961](https://arxiv.org/abs/2509.14961)), and for TECE
+  [arXiv:2607.10664](https://arxiv.org/abs/2607.10664).
