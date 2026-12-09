@@ -3,7 +3,7 @@ name = "atomforge-tace"
 version = "0.1.0"
 description = "atomforge model plugin for the TACE/TECE foundation interatomic potentials."
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.11"
 # Host-side dependencies only. The model's own dependencies (tace, torch, ...) are NOT
 # listed here. They belong in the environment factory (environment.py) and are
 # installed only in the isolated worker environment.
